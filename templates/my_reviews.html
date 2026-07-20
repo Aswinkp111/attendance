@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow" style="margin: 0 0 5px 0;">TEACHER PORTAL</p>
+      <h2 style="margin: 0;">My Reviews</h2>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Status</th>
+          <th>Mark</th>
+          <th>Notes</th>
+          <th style="width: 250px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td style="font-weight: 600;">{{ r.student_name }}</td>
+          <td>
+            {% if r.status == 'Pending' %}
+            <span style="color: #d97706; background: #fef3c7; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Pending</span>
+            {% else %}
+            <span style="color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Completed</span>
+            {% endif %}
+          </td>
+          {% if r.status == 'Pending' %}
+          <td colspan="3">
+            <form method="post" action="{{ url_for('my_reviews') }}" style="display: flex; gap: 0.5rem; margin: 0; align-items: center;">
+              <input type="hidden" name="review_id" value="{{ r.id }}">
+              <input name="mark" class="input" placeholder="Mark" style="width: 80px; padding: 4px 8px; min-height: 0; margin: 0;" required>
+              <input name="notes" class="input" placeholder="Optional notes" style="flex: 1; padding: 4px 8px; min-height: 0; margin: 0;">
+              <button class="button" style="padding: 6px 12px; font-size: 0.85rem; min-height: 0; white-space: nowrap;">Submit Mark</button>
+            </form>
+          </td>
+          {% else %}
+          <td style="font-weight: 600;">{{ r.mark }}</td>
+          <td>{{ r.notes or '--' }}</td>
+          <td>
+            <!-- Optionally allow editing later, but for now just show completed -->
+            <span style="color: #6b7280; font-size: 0.85rem;">Mark Submitted</span>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; color: #6b7280; padding: 2rem;">No reviews assigned to you currently.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

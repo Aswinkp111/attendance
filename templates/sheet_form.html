@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="form-card wide-form">
+  <p class="eyebrow">{{ sheet_name|upper }}</p>
+  <h1>{{ action }}</h1>
+  <p>Update all fields directly in StudentTrack.</p>
+  <form method="post" style="display: flex; flex-direction: column; gap: 1rem;">
+    {% for header in headers %}
+      {% if not header.lower().startswith('column ') %}
+        {% set val = values[loop.index0] | string %}
+        {% if 'T00:00:00' in val or ('T' in val and val.endswith('00')) %}
+          {% set val = val.split('T')[0] %}
+        {% endif %}
+        <label>
+          {{ header }}
+          <input name="field_{{ loop.index0 }}" value="{{ val if val != 'None' else '' }}" class="input">
+        </label>
+      {% endif %}
+    {% endfor %}
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+      <button class="button">{{ action }}</button>
+      <a class="button secondary" href="{{ url_for('sheet_data', sheet_name=sheet_name) }}" style="text-decoration: none;">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

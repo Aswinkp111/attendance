@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card" style="margin-bottom: 2rem;">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow" style="margin: 0 0 5px 0;">REVIEWS MANAGEMENT</p>
+      <h2 style="margin: 0;">Declare a Review</h2>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('assign_review') }}" style="display: flex; gap: 1rem; align-items: flex-end;">
+    <label style="flex: 1; max-width: 300px; margin: 0;">
+      Student Name
+      <select name="student_name" class="input" required style="margin: 4px 0 0 0;">
+        <option value="">Select student...</option>
+        {% for s in students %}
+        <option value="{{ s.name }}">{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="flex: 1; max-width: 300px; margin: 0;">
+      Staff Assigned to Review
+      <select name="staff_name" class="input" required style="margin: 4px 0 0 0;">
+        <option value="">Select staff...</option>
+        {% for sm in staff_members %}
+        <option value="{{ sm.name }}">{{ sm.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button">Assign Review</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="section-title">
+    <h2 style="margin: 0;">All Reviews</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Assigned Staff</th>
+          <th>Status</th>
+          <th>Mark</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td style="font-weight: 600;">{{ r.student_name }}</td>
+          <td>{{ r.assigned_staff }}</td>
+          <td>
+            {% if r.status == 'Pending' %}
+            <span style="color: #d97706; background: #fef3c7; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Pending</span>
+            {% else %}
+            <span style="color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Completed</span>
+            {% endif %}
+          </td>
+          <td style="font-weight: 600;">{{ r.mark or '--' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" style="margin: 0;" onsubmit="return confirm('Delete this review assignment?');">
+              <button type="submit" class="button secondary" style="padding: 6px 12px; font-size: 0.85rem; min-height: 0;">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

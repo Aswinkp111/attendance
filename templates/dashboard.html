@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero" style="margin-bottom: 3rem;">
+  <p class="eyebrow">STUDENT MANAGEMENT SYSTEM</p>
+  <h1>All academy details, managed here.</h1>
+  <p>StudentTrack is your main system for students, reviews, presentations, staff assignments and daily attendance. Download Excel reports whenever you need them.</p>
+</section>
+
+<section class="stats" style="margin-bottom: 3rem;">
+  <div>
+    <strong>{{ students|length }}</strong>
+    <span>Students</span>
+  </div>
+  <div>
+    <strong>{{ courses|length }}</strong>
+    <span>Courses</span>
+  </div>
+  <div>
+    <strong>{{ latest or '—' }}</strong>
+    <span>Latest attendance</span>
+  </div>
+</section>
+
+{% if session.role == 'admin' %}
+<section class="card" style="margin-bottom: 3rem;">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow" style="margin: 0 0 5px 0;">ADMIN OVERVIEW</p>
+      <h2 style="margin: 0;">Attendance summary</h2>
+    </div>
+    <span class="latest-date">Latest record: {{ latest or 'No records' }}</span>
+  </div>
+  <div class="overview-grid">
+    <div onclick="filterAttendance('Present')" id="filter-Present" class="overview-card present" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ latest_counts['Present'] }}</strong>
+      <span>Present</span>
+    </div>
+    <div onclick="filterAttendance('Absent')" id="filter-Absent" class="overview-card absent" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ latest_counts['Absent'] }}</strong>
+      <span>Absent</span>
+    </div>
+    <div onclick="filterAttendance('Half Day')" id="filter-Half Day" class="overview-card half" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ latest_counts['Half Day'] }}</strong>
+      <span>Half day</span>
+    </div>
+    <div class="overview-card">
+      <strong>{{ all_time['Present'] }}</strong>
+      <span>All-time present</span>
+    </div>
+    <div class="overview-card">
+      <strong>{{ all_time['Absent'] }}</strong>
+      <span>All-time absent</span>
+    </div>
+    <div class="overview-card">
+      <strong>{{ all_time['Half Day'] }}</strong>
+      <span>All-time half day</span>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="card" style="margin-bottom: 3rem;">
+  <div class="section-title" style="align-items: center;">
+    <h2 style="margin: 0;">All students</h2>
+    <div style="display: flex; gap: 1rem; align-items: center; max-width: 500px; width: 100%;">
+      <select id="course-filter" class="input" style="flex: 1;">
+        <option value="">All courses</option>
+        {% for course in courses %}
+        <option value="{{ course }}">{{ course }}</option>
+        {% endfor %}
+      </select>
+      <input id="search" class="input" placeholder="Search students..." style="flex: 2;">
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="students-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Course</th>
+          <th>Current topic</th>
+          <th>Progress</th>
+          <th>Validity</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr data-status="{{ s.latest_status }}">
+          <td>{{ s.source_serial }}</td>
+          <td style="font-weight: 600;">{{ s.name }}</td>
+          <td>{{ s.course }}</td>
+          <td>{{ s.current_topic }}</td>
+          <td>{{ s.progress }}</td>
+          <td>{{ s.validity }}</td>
+          <td>
+            {% if session.role %}
+            <a class="button secondary" href="{{ url_for('student', student_id=s.id) }}" style="text-decoration: none;">Open</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+
+<script>
+  const searchInput = document.querySelector('#search');
+  const courseSelect = document.querySelector('#course-filter');
+  const rows = document.querySelectorAll('#students-table tbody tr');
+  let currentStatusFilter = null;
+  
+  function filterRows() {
+    const searchText = searchInput.value.toLowerCase().trim();
+    const courseValue = courseSelect.value.toLowerCase().trim();
+    
+    rows.forEach(r => {
+      // Name is column 1 (index 1), ID is 0, Course is 2
+      const idMatch = r.children[0].innerText.toLowerCase().includes(searchText);
+      const nameMatch = r.children[1].innerText.toLowerCase().includes(searchText);
+      const textMatch = idMatch || nameMatch; // Search matches ID or Name
+      
+      const courseText = r.children[2].innerText.toLowerCase().trim();
+      const courseMatch = courseValue === '' || courseText === courseValue;
+      
+      const statusMatch = currentStatusFilter === null || r.getAttribute('data-status') === currentStatusFilter;
+      
+      if (textMatch && courseMatch && statusMatch) {
+        r.style.display = '';
+      } else {
+        r.style.display = 'none';
+      }
+    });
+  }
+  
+  function filterAttendance(status) {
+    if (currentStatusFilter === status) {
+      currentStatusFilter = null;
+    } else {
+      currentStatusFilter = status;
+    }
+    
+    document.querySelectorAll('[id^="filter-"]').forEach(el => {
+      if (currentStatusFilter === null || el.id === 'filter-' + currentStatusFilter) {
+        el.style.opacity = '1';
+      } else {
+        el.style.opacity = '0.4';
+      }
+    });
+    
+    filterRows();
+  }
+  
+  searchInput.addEventListener('input', filterRows);
+  courseSelect.addEventListener('change', filterRows);
+</script>
+{% endblock %}

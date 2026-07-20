@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card" style="margin-bottom: 2rem;">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow" style="margin: 0 0 5px 0;">COURSE MANAGEMENT</p>
+      <h2 style="margin: 0;">Add Course</h2>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('manage_courses') }}" style="display: flex; gap: 1rem; align-items: flex-end;">
+    <label style="flex: 1; max-width: 400px; margin: 0;">
+      Course Name
+      <input name="name" class="input" placeholder="e.g. Python Django React" required style="margin: 4px 0 0 0;">
+    </label>
+    <button class="button">Create Course</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="section-title">
+    <h2 style="margin: 0;">Official Courses</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Course Name</th>
+          <th style="width: 120px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td style="font-weight: 600;">{{ c.name }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_course', course_id=c.id) }}" style="margin: 0;" onsubmit="return confirm('Delete this course from the official list?');">
+              <button type="submit" class="button secondary" style="padding: 6px 12px; font-size: 0.85rem; min-height: 0;">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

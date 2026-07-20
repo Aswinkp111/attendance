@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2rem;">
+  <div>
+    <p class="eyebrow" style="margin: 0 0 10px 0;">EXISTING STUDENT</p>
+    <h1 style="margin: 0 0 10px 0;">{{ student.name }}</h1>
+    <p style="margin: 0; color: var(--muted);">{{ student.course }} &middot; Validity: {{ student.validity or 'Not set' }}</p>
+  </div>
+  <form method="post" style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; align-items: flex-end;">
+    <label style="margin: 0; gap: 4px;">
+      Current topic
+      <input name="current_topic" value="{{ student.current_topic }}" style="margin: 0; min-width: 200px;">
+    </label>
+    <label style="margin: 0; gap: 4px;">
+      Progress
+      <input name="progress" value="{{ student.progress }}" style="margin: 0; min-width: 150px;">
+    </label>
+    <label style="margin: 0; gap: 4px;">
+      Validity
+      <input name="validity" value="{{ student.validity }}" style="margin: 0; min-width: 120px;">
+    </label>
+    <button>Save changes</button>
+  </form>
+</section>
+
+{% if attendance %}
+<section class="card" style="margin-top: 2rem;">
+  <div class="section-title">
+    <h2>Attendance History</h2>
+  </div>
+  
+  <div class="overview-grid" style="margin-bottom: 2rem;">
+    <div onclick="filterAttendance('Present')" id="filter-Present" class="overview-card present" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ attendance_counts['Present'] }}</strong>
+      <span>Present</span>
+    </div>
+    <div onclick="filterAttendance('Half Day')" id="filter-Half Day" class="overview-card half" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ attendance_counts['Half Day'] }}</strong>
+      <span>Half day</span>
+    </div>
+    <div onclick="filterAttendance('Absent')" id="filter-Absent" class="overview-card absent" style="cursor: pointer; transition: opacity 0.2s;">
+      <strong>{{ attendance_counts['Absent'] }}</strong>
+      <span>Absent</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="attendance-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Recorded By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attendance %}
+        <tr>
+          <td>{{ a.attendance_date[:10] }}</td>
+          <td>
+            <span style="font-weight: 700; color: {% if a.status == 'Present' %}var(--accent){% elif a.status == 'Half Day' %}#b45309{% else %}#983524{% endif %};">
+              {{ a.status }}
+            </span>
+          </td>
+          <td>{{ a.staff }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  let currentFilter = null;
+  function filterAttendance(status) {
+    if (currentFilter === status) {
+      currentFilter = null;
+    } else {
+      currentFilter = status;
+    }
+    
+    document.querySelectorAll('[id^="filter-"]').forEach(el => {
+      if (currentFilter === null || el.id === 'filter-' + currentFilter) {
+        el.style.opacity = '1';
+      } else {
+        el.style.opacity = '0.4';
+      }
+    });
+
+    const rows = document.querySelectorAll('#attendance-table tbody tr');
+    rows.forEach(row => {
+      const rowStatus = row.children[1].innerText.trim();
+      if (currentFilter === null || rowStatus === currentFilter) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endif %}
+
+{% if presentations %}
+<section class="card" style="margin-top: 2rem;">
+  <div class="section-title">
+    <h2>Presentations</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for key in presentations[0].keys() %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in presentations %}
+        <tr>
+          {% for value in p.values() %}
+          <td>{% if value is string and 'T00:00:00' in value %}{{ value.split('T')[0] }}{% else %}{{ value }}{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if formal_reviews %}
+<section class="card" style="margin-top: 2rem;">
+  <div class="section-title">
+    <h2>Formal Reviews</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Staff Member</th>
+          <th>Status</th>
+          <th>Mark</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fr in formal_reviews %}
+        <tr>
+          <td>{{ fr.created_at[:10] }}</td>
+          <td>{{ fr.assigned_staff }}</td>
+          <td>
+            {% if fr.status == 'Pending' %}
+            <span style="color: #d97706; background: #fef3c7; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Pending</span>
+            {% else %}
+            <span style="color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Completed</span>
+            {% endif %}
+          </td>
+          <td style="font-weight: 600;">{{ fr.mark or '--' }}</td>
+          <td>{{ fr.notes or '--' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if reviews %}
+<section class="card" style="margin-top: 2rem;">
+  <div class="section-title">
+    <h2>Reviews</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for key in reviews[0].keys() %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          {% for value in r.values() %}
+          <td>{% if value is string and 'T00:00:00' in value %}{{ value.split('T')[0] }}{% else %}{{ value }}{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

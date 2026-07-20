@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudentTrack</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='attendance.css') }}">
+<style>
+  .table-wrap { max-height: 500px; overflow-y: auto; }
+  th { position: sticky; top: 0; background: #fff; z-index: 10; box-shadow: 0 1px 0 var(--line); }
+  
+  /* Header Dropdown Styles */
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-content { display: none; position: absolute; background-color: #fff; min-width: 160px; box-shadow: 0px 8px 24px rgba(0,0,0,0.1); z-index: 20; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; top: 100%; right: 0; }
+  .dropdown-content a { color: var(--ink); padding: 12px 16px; text-decoration: none; display: block; margin: 0; font-weight: 500; font-size: 0.95rem; }
+  .dropdown-content a:hover { background-color: #f2f4f1; }
+  .dropdown:hover .dropdown-content { display: block; }
+  .dropbtn { background: none; border: none; color: var(--ink); cursor: pointer; font-weight: 600; font-size: 1rem; padding: 0; display: flex; align-items: center; gap: 4px; }
+  .dropbtn:hover { color: var(--primary); }
+</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('dashboard') }}">Student<span>Track</span></a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      {% if session.role %}
+      <a href="{{ url_for('attendance') }}">Attendance</a>
+      <a href="{{ url_for('my_reviews') }}">My Reviews</a>
+      
+      {% if nav_sheets %}
+      <div class="dropdown">
+        <button class="dropbtn">Records ▼</button>
+        <div class="dropdown-content">
+          {% for sheet in nav_sheets %}
+          <a href="{{ url_for('sheet_data', sheet_name=sheet) }}">{{ sheet }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+      
+      {% if session.role == 'admin' %}
+      <div class="dropdown">
+        <button class="dropbtn">Admin ▼</button>
+        <div class="dropdown-content">
+          <a href="{{ url_for('manage_courses') }}">Manage courses</a>
+          <a href="{{ url_for('manage_staff') }}">Manage staff</a>
+          <a href="{{ url_for('assign_review') }}">Declare review</a>
+          <a href="{{ url_for('add_student') }}">Add student</a>
+          <a href="{{ url_for('master_report') }}">Master Report</a>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if session.role %}
+      <form action="{{ url_for('logout') }}" method="post" style="margin: 0;"><button class="link">Sign out</button></form>
+      {% else %}
+      <a href="{{ url_for('login') }}">Sign in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
